@@ -38,6 +38,17 @@ Everything below was tested on Windows 11 with an NVIDIA RTX 4090 (24 GB VRAM), 
 
 ---
 
+## Coming Next
+
+Both features are in the works and not available to download yet.
+
+- **PC-to-phone connection:** Link the Mika Android app to Mika on your PC. The phone uses the PC's larger local model when it can reach it, and falls back to a smaller model on the phone when it can't.
+- **Downloadable avatar packs:** New looks to download and add to Mika. The preview art shows 20 planned characters, including four animal companions.
+
+![Preview art for upcoming Mika avatar packs](./avatar-packs-preview.jpg)
+
+---
+
 ## Architecture
 
 ```mermaid
@@ -61,7 +72,8 @@ Mika PC is designed and directed by **Eli Barnes** ([elibarnes77.com](https://el
 
 - **Working & verified live today (Windows desktop):** Local Ollama chat (`qwen3.8:27b`, `qwen2.5:14b`, `qwen2.5:7b`), on-device WinRT OCR + `qwen2.5vl:7b` image analysis, SQLite FTS5 memory CRUD and live chat recall, and pre-rendered 60fps Solis avatar clip playback.
 - **In development / roadmap:**
-  - **Mika Android companion app:** In development; not yet tested on a physical phone.
+  - **Mika Android app and PC-to-phone connection:** In development; not yet released.
+  - **Downloadable avatar packs:** In development; not yet released.
   - **Grok cloud integration:** Optional BYOK API hook exists in code today; automated hybrid local-to-Grok escalation is planned on the roadmap.
   - **Real-time avatar synthesis:** Current desktop avatar playback uses pre-rendered 60fps video clips rather than real-time 3D/neural rendering.
 - **Source availability:** Private repository (not open source). No public user base or revenue claims.

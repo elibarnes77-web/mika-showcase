@@ -98,6 +98,10 @@
     .shot-caption strong { display: block; font-size: 15px; margin-bottom: 4px; }
     .shot-caption span { font-size: 13.5px; color: var(--muted); }
 
+    .next-stack { display: grid; gap: 18px; }
+    .shot-caption .badge { font-size: 11px; }
+    .shot-caption .badge.road { color: var(--amber); }
+
     .status-list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14.5px; }
     .status-list li { margin-bottom: 8px; }
     .status-list strong { color: var(--text); }
@@ -107,7 +111,8 @@
 
     @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
     @media (max-width: 600px) {
-      .nav-links { gap: 12px; font-size: 13px; }
+      .nav-inner { flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+      .nav-links { flex-wrap: wrap; gap: 6px 12px; font-size: 13px; }
       .hero { padding-top: 34px; }
       .card { padding: 16px; }
       .video-card { padding: 10px; }
@@ -125,7 +130,8 @@
         <a href="#demo">Demo</a>
         <a href="#features">Verified</a>
         <a href="#screenshots">Screenshots</a>
-        <a href="#grok">Grok Roadmap</a>
+        <a href="#next">Coming Next</a>
+        <a href="#grok">Grok</a>
         <a href="#status">Status</a>
       </nav>
     </div>
@@ -243,6 +249,31 @@
       </div>
     </section>
 
+    <section id="next">
+      <h2>Coming Next</h2>
+      <p class="section-lead">Two features in the works. Neither is available to download yet.</p>
+      <div class="next-stack">
+        <div class="card">
+          <span class="badge road">In the Works</span>
+          <h3>PC-to-Phone Connection</h3>
+          <p>
+            Link the Mika Android app to Mika on your PC. The phone uses the PC's larger local model when it can reach it,
+            and falls back to a smaller model on the phone when it can't.
+          </p>
+        </div>
+        <figure class="shot-card">
+          <a href="./avatar-packs-preview.jpg" target="_blank" rel="noopener">
+            <img src="./avatar-packs-preview.jpg" width="1376" height="768" alt="Preview art for 20 Mika avatars: Stryker, Richland, Jaeger, Raven, Kane, Specter, Axel, Zero, Roxy, Vex, Ravenna, Nox, Ember, Seraph, Lyra, Vanity, Ghost, Shadow, Fang and Rukus" loading="lazy" />
+          </a>
+          <figcaption class="shot-caption">
+            <span class="badge road">In the Works</span>
+            <strong>Downloadable Avatar Packs</strong>
+            <span>New looks to download and add to Mika. This preview art shows 20 planned characters, including four animal companions: Ghost, Shadow, Fang and Rukus.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section id="grok">
       <h2>Where Grok Fits &amp; How It Is Built</h2>
       <div class="grid-2">
@@ -271,7 +302,8 @@
       <div class="card">
         <ul class="status-list">
           <li><strong>Verified live on Windows desktop:</strong> Local Ollama chat (<code>qwen3.8:27b</code>, <code>qwen2.5:14b</code>, <code>qwen2.5:7b</code>), on-device WinRT OCR + <code>qwen2.5vl:7b</code> vision, SQLite FTS5 memory CRUD and live recall, and pre-rendered 60fps Solis avatar clip playback.</li>
-          <li><strong>Mika Android companion:</strong> In development; not yet tested on a physical phone.</li>
+          <li><strong>Mika Android app and PC-to-phone connection:</strong> In development; not yet released.</li>
+          <li><strong>Downloadable avatar packs:</strong> In development; not yet released.</li>
           <li><strong>Avatar rendering:</strong> Pre-rendered 60fps local video clips (not real-time 3D or neural synthesis).</li>
           <li><strong>Grok integration:</strong> Optional BYOK hook in code today; automated hybrid cloud routing is roadmap.</li>
           <li><strong>Licensing &amp; claims:</strong> Private source (not open source). Showcase only — no public user base or revenue claims.</li>
