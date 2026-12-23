@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mika PC — Private Local-First AI Companion for Windows</title>
+  <meta name="description" content="Local-first AI desktop companion running Qwen chat, WinRT OCR + local vision, SQLite FTS5 memory, and 60fps pre-rendered avatar playback on a single consumer GPU." />
+  <style>
+    :root {
+      --bg: #080d19;
+      --surface: #10182b;
+      --surface-2: #152038;
+      --border: rgba(125, 211, 252, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.38);
+      --text: #eef4ff;
+      --muted: #9eb0cf;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --radius: 16px;
+      --max-w: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #122140 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 20px; }
+
+    header.site-header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(8, 13, 25, 0.84);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.4px; color: var(--text); font-size: 16px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 14px; }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .hero { padding: 56px 0 36px; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      letter-spacing: 0.6px; text-transform: uppercase;
+      background: var(--accent-soft); border: 1px solid var(--border-strong); color: #93e2ff;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 14px; font-size: clamp(32px, 5vw, 52px); line-height: 1.12; letter-spacing: -0.02em; }
+    .hero-sub { max-width: 760px; font-size: clamp(16px, 2vw, 19px); color: var(--muted); margin: 0 0 26px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); border-color: var(--accent); }
+    .btn.primary { background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: #06101f; border-color: transparent; }
+
+    .video-card {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); padding: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .video-card video { width: 100%; height: auto; display: block; border-radius: 10px; background: #0b1324; aspect-ratio: 16 / 9; }
+    .video-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px 4px 2px; font-size: 13px; color: var(--muted); }
+
+    section { padding: 40px 0; }
+    h2 { margin: 0 0 10px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.01em; }
+    .section-lead { margin: 0 0 24px; color: var(--muted); max-width: 760px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .card h3 { margin: 0 0 8px; font-size: 17px; color: var(--text); }
+    .card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+      text-transform: uppercase; padding: 3px 9px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .badge.live { background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .badge.road { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    .shot-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; margin: 0; }
+    .shot-card img { width: 100%; height: auto; display: block; border-bottom: 1px solid var(--border); }
+    .shot-caption { padding: 14px 16px; }
+    .shot-caption strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .shot-caption span { font-size: 13.5px; color: var(--muted); }
+
+    .status-list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14.5px; }
+    .status-list li { margin-bottom: 8px; }
+    .status-list strong { color: var(--text); }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0 44px; margin-top: 24px; font-size: 13.5px; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .nav-links { gap: 12px; font-size: 13px; }
+      .hero { padding-top: 34px; }
+      .card { padding: 16px; }
+      .video-card { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>MIKA PC</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#demo">Demo</a>
+        <a href="#features">Verified</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#grok">Grok Roadmap</a>
+        <a href="#status">Status</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="demo">
+      <span class="kicker">Private Source Showcase · Single Consumer GPU</span>
+      <h1>Local-First AI Companion with Memory &amp; Vision</h1>
+      <p class="hero-sub">
+        Mika PC runs local Qwen inference, on-device Windows WinRT OCR + local vision, persistent SQLite FTS5 memory,
+        and 60fps pre-rendered holographic avatar clips directly on a Windows RTX 4090 workstation — with zero required cloud calls.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="./demo.mp4">Download / Direct MP4 (17.6 MB)</a>
+        <a class="btn" href="#screenshots">View Live Screenshots</a>
+        <a class="btn" href="https://elibarnes77.com" target="_blank" rel="noopener">elibarnes77.com</a>
+      </div>
+
+      <div class="video-card">
+        <video controls preload="metadata" playsinline poster="./poster.jpg">
+          <source src="./demo.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video. <a href="./demo.mp4">Download demo.mp4</a>.
+        </video>
+        <div class="video-meta">
+          <span>Recorded live on Windows 11 + NVIDIA RTX 4090 · Isolated demo profile · Holographic Solis avatar</span>
+          <span>1920×1080 · 60fps H.264 · 73s · Silent with captions</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Verified Live Capabilities</h2>
+      <p class="section-lead">
+        Everything below was tested on the workstation described here. The demo shows chat, image reading, memory and avatar playback; the smaller Qwen 2.5 chat models were tested separately.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge live">Verified Live</span>
+          <h3>Local-First LLM Chat</h3>
+          <p>
+            FastAPI backend talking directly to local Ollama models (<code>qwen3.8:27b</code> recorded live;
+            <code>qwen2.5:14b</code> and <code>qwen2.5:7b</code> also tested locally) with zero cloud dependency.
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge live">Verified Live</span>
+          <h3>On-Device Vision &amp; WinRT OCR</h3>
+          <p>
+            Drop or upload images into <code>/api/vision/identify</code> for local image metadata, Windows WinRT OCR text extraction,
+            and local <code>qwen2.5vl:7b</code> visual descriptions (tested CPU-only with chat model unloaded).
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge live">Verified Live</span>
+          <h3>Persistent SQLite + FTS5 Memory</h3>
+          <p>
+            Structured local memories stored in SQLite with FTS5 full-text search. Facts added through the UI modal
+            are persisted locally and recalled immediately in subsequent live chat answers.
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge live">Verified Live</span>
+          <h3>Pre-Rendered 60fps Avatar Playback</h3>
+          <p>
+            Smooth 60fps pre-rendered video loops (shown with the holographic <strong>Solis</strong> avatar) driven by
+            live assistant states (idle, thinking, speaking) directly in the desktop web UI.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <h2>Recorded Live Screenshots</h2>
+      <p class="section-lead">
+        Captured directly from the live headless session with neutral sample data and zero external API calls.
+      </p>
+      <div class="grid-2">
+        <figure class="shot-card">
+          <a href="./01-local-chat.png" target="_blank" rel="noopener">
+            <img src="./01-local-chat.png" alt="Mika PC local-first chat reply generated by qwen3.8:27b" loading="lazy" />
+          </a>
+          <figcaption class="shot-caption">
+            <strong>1. Local-First Chat (qwen3.8:27b)</strong>
+            <span>Plain-text local inference running on an RTX 4090 alongside the 60fps Solis holographic avatar.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card">
+          <a href="./02-screen-vision.png" target="_blank" rel="noopener">
+            <img src="./02-screen-vision.png" alt="Mika PC on-device vision and WinRT OCR reading a recipe card" loading="lazy" />
+          </a>
+          <figcaption class="shot-caption">
+            <strong>2. On-Device Vision &amp; WinRT OCR</strong>
+            <span>Natural recipe card analyzed locally via Windows WinRT OCR and qwen2.5vl:7b with zero cloud uploads.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card">
+          <a href="./03-local-memory.png" target="_blank" rel="noopener">
+            <img src="./03-local-memory.png" alt="Mika PC SQLite FTS5 local memory modal with sample memories" loading="lazy" />
+          </a>
+          <figcaption class="shot-caption">
+            <strong>3. Persistent Local Memory (SQLite + FTS5)</strong>
+            <span>Adding a new structured fact live in the local SQLite memory store.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card">
+          <a href="./04-memory-recall.png" target="_blank" rel="noopener">
+            <img src="./04-memory-recall.png" alt="Mika PC recalling the newly added coffee order in live chat" loading="lazy" />
+          </a>
+          <figcaption class="shot-caption">
+            <strong>4. Live Memory Recall in Chat</strong>
+            <span>Immediate grounded recall of the newly saved local memory inside the next chat turn.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="grok">
+      <h2>Where Grok Fits &amp; How It Is Built</h2>
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge road">BYOK Hook Today · Hybrid Roadmap</span>
+          <h3>Local-First Core + Optional Grok Escalation</h3>
+          <p>
+            Today, Mika PC includes an optional bring-your-own-key (BYOK) Grok API hook in the codebase while running
+            daily chat, OCR, and memory locally. Planned roadmap work focuses on selective hybrid routing — escalating
+            complex research, multi-step planning, and heavy coding tasks to Grok while keeping private context local.
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge live">Builder Workflow</span>
+          <h3>Directed Through AI Coding Agents</h3>
+          <p>
+            Built by <strong>Eli Barnes</strong>, who directs AI coding agents to architect, iterate, and test local-first
+            Python/FastAPI services, desktop UI flows, and GPU workflows on consumer hardware.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="status">
+      <h2>Honest Project Status</h2>
+      <div class="card">
+        <ul class="status-list">
+          <li><strong>Verified live on Windows desktop:</strong> Local Ollama chat (<code>qwen3.8:27b</code>, <code>qwen2.5:14b</code>, <code>qwen2.5:7b</code>), on-device WinRT OCR + <code>qwen2.5vl:7b</code> vision, SQLite FTS5 memory CRUD and live recall, and pre-rendered 60fps Solis avatar clip playback.</li>
+          <li><strong>Mika Android companion:</strong> In development; not yet tested on a physical phone.</li>
+          <li><strong>Avatar rendering:</strong> Pre-rendered 60fps local video clips (not real-time 3D or neural synthesis).</li>
+          <li><strong>Grok integration:</strong> Optional BYOK hook in code today; automated hybrid cloud routing is roadmap.</li>
+          <li><strong>Licensing &amp; claims:</strong> Private source (not open source). Showcase only — no public user base or revenue claims.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Mika PC Showcase · Private Source (Not Open Source)</span>
+      <span><a href="https://elibarnes77-web.github.io/mika-showcase/">elibarnes77-web.github.io/mika-showcase</a> · <a href="https://elibarnes77.com" target="_blank" rel="noopener">elibarnes77.com</a></span>
+    </div>
+  </footer>
+</body>
+</html>
